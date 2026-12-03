@@ -110,7 +110,7 @@ OUTLINE = "#333333"
 FRAME = "#666666"
 
 R_LATTICE = 6.0  # radius of the lattice circles, in lattice units
-R_MARKED = 14.0  # radius of the circle at the marked point
+R_MARKED = 15.0  # radius of the circle at the marked point: 2.5 times R_LATTICE
 MARKED_POINT = (165.0, 91.0)  # input position of the marked point
 LATTICE_PER_SIDE = 8  # circles per side of the block of squares
 
