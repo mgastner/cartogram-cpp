@@ -35,24 +35,27 @@ contains x. The Jacobian matrix comes from the corners of the cell
 (corners_t0 and corners_t). The lengths are in millimeters, and the layers
 are Inkscape layers, so the figure can be edited in Inkscape.
 
-The run for the paper (19 Nov 2026; ocean weight 0.1 until then) used the
-research binary at eb3ca2ec, with the settings of the paper runs,
-32 x 32 modes, and ocean weight 0.2, the weight beta of the paper's runs:
+The run for the paper (3 Dec 2026; diagonal densities 1, 3, and 9 until then,
+symmetric about the main diagonal) used the research binary at eb3ca2ec,
+with the settings of the paper runs, 32 x 32 modes, and ocean weight 0.2,
+the weight beta of the paper's runs:
 
-  cartogram nine_squares.geojson nine_squares_diag_1_3_9.csv -P 100000000 \\
+  cartogram nine_squares.geojson nine_squares_irregular.csv -P 100000000 \\
     --conf_optimize --conf_alpha 0.5 --conf_lbfgs 8 --conf_integrator verlet \\
     --conf_substep_factor 1 --conf_eval_quad 4 --conf_modes 32 \\
     --conf_ocean_weight 0.2
 
-The densities 1, 3, and 9 rise from the lower left to the upper right, so
-ln g0 is not far from harmonic and A can remove part of the distortion. With
-a dense square in the middle (a strict maximum of ln g0), E_1/2 on land fell
-by only 1.5 % (ocean weight 1) or 3 % (0.1). With the gradient and ocean
-weight 1, E_1/2 on land falls by 20 %, but the lattice ellipses hardly
-change (mean ln(a/b) at the 64 lattice points +1 %); with ocean weight 0.2,
-E_1/2 on land falls by 53 % (0.301 to 0.141) and the mean ln(a/b) at the
-lattice points by 28 %, while E_1/2 on the ocean rises from 0.123 to 0.297
-(ocean weight 0.1: 60 %, 35 %, and 0.413).
+The populations (rows from bottom to top: 1, 4, 9; 2, 3, 8; 3, 6, 7) are
+densest along the east side and have no strict extremum in the middle
+square, so ln g0 is not far from harmonic and A can remove part of the
+distortion. With a dense square in the middle (a strict maximum of ln g0),
+E_1/2 on land fell by only 1.5 % (ocean weight 1) or 3 % (0.1). With ocean
+weight 0.2, E_1/2 on land falls by 56 % (0.272 to 0.120) after 25 steps and
+the mean ln(a/b) at the 64 lattice points by 33 % (39 ellipses clearly
+rounder, 4 flatter), while E_1/2 on the ocean rises from 0.150 to 0.357.
+With ocean weight 1: E_1/2 on land -10 %, on the ocean -2 %, lattice
+ellipses unchanged on average. The diagonal layout gave -53 % and +142 %
+(ocean weight 1: -20 % and +5 %).
 """
 
 import argparse
@@ -97,8 +100,8 @@ RHO_STOPS = ("#ffffff", "#f0f0f0", "#d9d9d9", "#bdbdbd", "#969696", "#737373")
 RHO_BREAKS = (0.4, 0.8, 1.2, 1.6)
 RHO_BINS = 64  # color steps of the shading
 RHO_LOG = False  # linear color scale (author's choice); True for a logarithmic one
-RHO_RANGE = (0.1, 2.0) if RHO_LOG else (0.0, 2.0)  # rho-hat at the bar's ends
-RHO_TICKS = (0.1, 0.2, 0.5, 1, 2) if RHO_LOG else (0, 0.5, 1, 1.5, 2)
+RHO_RANGE = (0.1, 2.5) if RHO_LOG else (0.0, 2.5)  # rho-hat at the bar's ends
+RHO_TICKS = (0.1, 0.2, 0.5, 1, 2) if RHO_LOG else (0, 0.5, 1, 1.5, 2, 2.5)
 # A circumflex over a glyph (style "hat"): Inkscape sets the combining
 # U+0302 beside the glyph, so the spacing U+02C6 is moved back over it.
 # Advances in Times New Roman, in ems: italic rho 0.5, circumflex 0.333.
@@ -111,7 +114,8 @@ FRAME = "#666666"
 
 R_LATTICE = 6.0  # radius of the lattice circles, in lattice units
 R_MARKED = 15.0  # radius of the circle at the marked point: 2.5 times R_LATTICE
-MARKED_POINT = (165.0, 91.0)  # input position of the marked point
+MARKED_POINT = (162.0, 110.0)  # input position of the marked point; in the
+# 12 x 12 square around it, m is 0.55 to 0.78 on T0 and 0.25 to 0.40 on T
 LATTICE_PER_SIDE = 8  # circles per side of the block of squares
 
 
