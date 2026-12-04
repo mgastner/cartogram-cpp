@@ -2,7 +2,7 @@
 """Write the tables of the ICC 2027 paper as LaTeX, from the outputs of paper_runs.py.
 
 Usage: paper_tables_tex.py OUT_DIR [--output FILE] [--timing DIR ...]
-                           [--effect-modes N] [--modes N]
+                           [--effect-modes N] [--modes N] [--maps M,...]
 
 OUT_DIR is a directory written by paper_runs.py: one subdirectory per run,
 each with provenance.json, err.log, and the conformality JSON files. The
@@ -19,7 +19,9 @@ script writes three tables (booktabs, as loaded by the paper):
 E_1/2 is the measure reported throughout (author, 20 Nov 2026); E_0 and
 E_1 are left to the discussion of the weighting. --modes N keeps only the runs
 with N modes along the longer side in all three tables (the paper reports
-32 modes only, author, 4 Dec 2026).
+32 modes only, author, 4 Dec 2026). --maps keeps only the named maps (keys
+of MAP_NAMES, comma-separated; the paper details usa and world, author,
+4 Dec 2026).
 
 No number is typed by hand: every value comes from the JSON files, the time
 report in err.log, or provenance.json, and the table captions name OUT_DIR's
@@ -356,6 +358,10 @@ def main():
         "their outputs must equal those of OUT_DIR",
     )
     parser.add_argument(
+        "--maps",
+        help="keep only these maps (comma-separated keys of MAP_NAMES), in all three tables",
+    )
+    parser.add_argument(
         "--modes", type=int,
         help="keep only the runs with this many modes along the longer side, in all three tables",
     )
@@ -369,6 +375,12 @@ def main():
     if not run_dirs:
         sys.exit(f"{args.out_dir}: no run directories with provenance.json")
     runs = [load_run(d) for d in run_dirs]
+    if args.maps:
+        keep = args.maps.split(",")
+        unknown = [k for k in keep if k not in MAP_NAMES]
+        if unknown:
+            sys.exit(f"unknown map keys: {', '.join(unknown)}")
+        runs = [r for r in runs if r["map"] in keep]
     if args.modes is not None:
         runs = [r for r in runs if r["modes_long"] == args.modes]
         if not runs:
