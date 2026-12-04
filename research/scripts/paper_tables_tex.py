@@ -9,7 +9,7 @@ each with provenance.json, err.log, and the conformality JSON files. The
 script writes three tables (booktabs, as loaded by the paper):
 
   T1  T0 against T, inside and outside the regions, and the whole rectangle
-      (evaluation cloud), at N modes along the longer side of each map
+      (evaluation nodes), at N modes along the longer side of each map
       (--effect-modes N) or else at the finest mode count of each map.
   T2  verification checks of every run.
   T3  cost and mode dependence of every run, with the change of the
@@ -143,7 +143,7 @@ def table_t1(runs, provenance_note, modes=None):
             "\\caption{Distortion of the projection $T_0$ and of the corrected projection $T$ "
             + ("at the finest mode count of each map, " if modes is None
                else f"at {modes} modes along the longer side of each map, ")
-            + "on the evaluation cloud. Subsets: inside and outside the regions, and all of the rectangle. "
+            + "on the evaluation nodes. Subsets: inside and outside the regions, and all of the rectangle. "
             "$E_{1/2}$ is the mean of the excess MIPS energy weighted by $\\hat{\\rho}^{1/2}$, "
             "without the weight $\\beta$; $e = \\ln(a/b)$, with mean, "
             f"90th and 99th percentile. {provenance_note}}}",
@@ -227,7 +227,7 @@ def table_t2(runs, provenance_note):
         [
             "\\begin{table*}",
             "\\centering",
-            "\\caption{Verification of every run: largest drift of $\\det DT$ from $\\det DT_0$ on the evaluation cloud, "
+            "\\caption{Verification of every run: largest drift of $\\det DT$ from $\\det DT_0$ on the evaluation nodes, "
             "number of nodes with $\\det DT \\le 0$, largest motion of the boundary, largest relative error of the "
             "propagated Jacobian $DT$ against finite differences of tracer positions (Richardson extrapolation, "
             "1001 nodes), largest difference between a replay of the step log and the optimized nodes "
@@ -323,10 +323,10 @@ def table_t3(runs, provenance_note, timing_sets=()):
             "\\begin{table*}",
             "\\centering",
             "\\caption{Cost and mode dependence: lattice of $T_0$, number of modes, accepted steps, wall times in seconds "
-            "(integration of $T_0$, optimization, application of the correction to the evaluation cloud and "
+            "(integration of $T_0$, optimization, application of the correction to the evaluation nodes and "
             "the polygons together with the area and mesh checks, whole run with its range in "
             "parentheses), and the change of the objective $E_{1/2}$ (with weight $\\beta$ outside the regions) "
-            f"and of $E_{{1/2}}$ inside the regions, on the evaluation cloud. {times_note} "
+            f"and of $E_{{1/2}}$ inside the regions, on the evaluation nodes. {times_note} "
             f"{provenance_note}}}",
             "\\label{tab:cost}",
             "\\footnotesize",
