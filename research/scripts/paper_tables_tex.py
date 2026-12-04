@@ -2,7 +2,7 @@
 """Write the tables of the ICC 2027 paper as LaTeX, from the outputs of paper_runs.py.
 
 Usage: paper_tables_tex.py OUT_DIR [--output FILE] [--timing DIR ...]
-                           [--effect-modes N]
+                           [--effect-modes N] [--modes N]
 
 OUT_DIR is a directory written by paper_runs.py: one subdirectory per run,
 each with provenance.json, err.log, and the conformality JSON files. The
@@ -12,12 +12,14 @@ script writes three tables (booktabs, as loaded by the paper):
       (evaluation nodes), at N modes along the longer side of each map
       (--effect-modes N) or else at the finest mode count of each map.
   T2  verification checks of every run.
-  T3  cost and mode dependence of every run, with the change of the
+  T3  cost (and mode dependence, if several mode counts) of every run, with the change of the
       optimizer's objective (E_1/2 with weight beta outside the regions)
       and of E_1/2 inside the regions.
 
 E_1/2 is the measure reported throughout (author, 20 Nov 2026); E_0 and
-E_1 are left to the discussion of the weighting.
+E_1 are left to the discussion of the weighting. --modes N keeps only the runs
+with N modes along the longer side in all three tables (the paper reports
+32 modes only, author, 4 Dec 2026).
 
 No number is typed by hand: every value comes from the JSON files, the time
 report in err.log, or provenance.json, and the table captions name OUT_DIR's
@@ -322,7 +324,8 @@ def table_t3(runs, provenance_note, timing_sets=()):
         [
             "\\begin{table*}",
             "\\centering",
-            "\\caption{Cost and mode dependence: lattice of $T_0$, number of modes, accepted steps, wall times in seconds "
+            f"\\caption{{{'Cost and mode dependence' if len({r['modes_long'] for r in runs}) > 1 else 'Cost'}: "
+            "lattice of $T_0$, number of modes, accepted steps, wall times in seconds "
             "(integration of $T_0$, optimization, application of the correction to the evaluation nodes and "
             "the polygons together with the area and mesh checks, whole run with its range in "
             "parentheses), and the change of the objective $E_{1/2}$ (with weight $\\beta$ outside the regions) "
@@ -353,6 +356,10 @@ def main():
         "their outputs must equal those of OUT_DIR",
     )
     parser.add_argument(
+        "--modes", type=int,
+        help="keep only the runs with this many modes along the longer side, in all three tables",
+    )
+    parser.add_argument(
         "--effect-modes", type=int,
         help="modes along the longer side of the runs in T1 (default: the finest run of each map)",
     )
@@ -362,6 +369,10 @@ def main():
     if not run_dirs:
         sys.exit(f"{args.out_dir}: no run directories with provenance.json")
     runs = [load_run(d) for d in run_dirs]
+    if args.modes is not None:
+        runs = [r for r in runs if r["modes_long"] == args.modes]
+        if not runs:
+            sys.exit(f"{args.out_dir}: no runs with {args.modes} modes along the longer side")
     runs.sort(key=lambda r: (MAP_ORDER.index(r["map"]), r["modes_long"]))
 
     commits = {r["prov"]["commit"][:12] for r in runs}
