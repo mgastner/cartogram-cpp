@@ -238,9 +238,9 @@ def main():
         tx = bx + bw * symlog_position(tv, breaks) if tv else bx + bw / 2
         body.append(f'<path d="{concept.path_d([(tx, by + BAR_H), (tx, by + BAR_H + 0.6)])}" '
                     f'stroke="{OUTLINE}" stroke-width="0.15"/>')
-        if k % 2 == 1 or tv == 0.0:
-            # Label the powers of ten only, so that the labels fit; the
-            # neutral middle class around 0 needs no label
+        if tv == 0.0:
+            # Every class break is labeled; the tick at 0 marks the middle of
+            # the neutral class, which is not a break
             continue
         label = f"{tv:g}".replace("-", "−")
         body.append(concept.text(tx, by + BAR_H + 3.1, [(label, "")], concept.LABEL_SIZE * 0.9, "middle"))
