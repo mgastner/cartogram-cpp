@@ -697,17 +697,18 @@ def main():
                     f'height="{fmt(bar_h)}" fill="none" stroke="{OUTLINE}" stroke-width="0.15"/>')
         ticks = edges
     else:
-        stops = "".join(
-            f'<stop offset="{fmt(s)}" stop-color="{density_color(s)}"/>'
-            for s in np.linspace(0.0, 1.0, 17)
-        )
-        body.append(
-            f'<defs><linearGradient id="rho-ramp" x1="0" y1="0" x2="1" y2="0">{stops}'
-            "</linearGradient></defs>"
-            f'<rect x="{fmt(bar_x0)}" y="{fmt(bar_top)}" width="{fmt(bar_w)}" '
-            f'height="{fmt(bar_h)}" fill="url(#rho-ramp)" stroke="{OUTLINE}" '
-            'stroke-width="0.15"/>'
-        )
+        # The RHO_BINS colors of the shading, as flat rectangles. A gradient
+        # would be smoother, but Core Graphics (macOS Preview) draws it in
+        # the wrong place once the PDF is embedded in the paper, because the
+        # figure has a transparency group. Each rectangle runs to the end of
+        # the bar, so the next one covers it and no seams show.
+        for k in range(RHO_BINS):
+            x0 = bar_x0 + bar_w * k / RHO_BINS
+            body.append(f'<rect x="{fmt(x0)}" y="{fmt(bar_top)}" '
+                        f'width="{fmt(bar_x0 + bar_w - x0)}" height="{fmt(bar_h)}" '
+                        f'fill="{density_color((k + 0.5) / RHO_BINS)}"/>')
+        body.append(f'<rect x="{fmt(bar_x0)}" y="{fmt(bar_top)}" width="{fmt(bar_w)}" '
+                    f'height="{fmt(bar_h)}" fill="none" stroke="{OUTLINE}" stroke-width="0.15"/>')
         ticks = RHO_TICKS
     for tick in ticks:
         tx = bar_x0 + bar_w * float(density_position(tick))
